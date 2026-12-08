@@ -12,8 +12,19 @@ tooling, and rebrands the editor and export templates under the Vaelor name.
 
 - Editor, Project Manager, and window titles now read "Vaelor Engine".
 - New Vaelor icon, boot splash, and title-bar logo.
-- Everything else — engine code, modules, GDScript, project format — is unmodified
-  Godot 4.8.
+- Aside from the feature layer below, engine code, GDScript, and the project
+  format are unmodified Godot 4.8.
+
+## Features on top of Godot
+
+- **`vaelor_persist` module** — versioned save slots with SHA-256 checksums and
+  atomic writes, plus a settings store (`VaelorSave`, `VaelorSettings`).
+- **Project templates** — runnable racer, city-builder, and action-RPG starters.
+- **Performance overlay** — `addons/vaelor_debug`, toggle with F3.
+- **CI export** — `.github/actions/vaelor-export` composite action.
+- **Release builds** — `tools/build_release.ps1` for optimized editor + templates.
+
+See [`docs/VAELOR.md`](docs/VAELOR.md) for usage.
 
 ## Building
 

@@ -1,0 +1,39 @@
+# Example: export a Vaelor project in GitHub Actions.
+#
+# This file is documentation, not an active workflow. Copy it to
+# .github/workflows/export.yml in your game repository and adjust the paths.
+#
+# It assumes a prebuilt Vaelor editor is available as a workflow artifact or
+# downloaded from a release. Building the engine inside CI takes 15+ minutes.
+
+name: Export game
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+jobs:
+  export:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Vaelor
+        uses: actions/download-artifact@v4
+        with:
+          name: vaelor-windows
+          path: tools/vaelor
+
+      - name: Export
+        uses: ./vaelor-engine/.github/actions/vaelor-export
+        with:
+          vaelor: tools/vaelor/vaelor.exe
+          project: .
+          preset: Windows Desktop
+          output: build/Game.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: game-windows
+          path: build/

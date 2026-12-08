@@ -1,0 +1,29 @@
+name: Vaelor Export
+description: Export a Vaelor project headlessly with a predefined export preset.
+
+inputs:
+  vaelor:
+    description: Path to the vaelor executable.
+    required: true
+  project:
+    description: Project directory to export.
+    required: true
+  preset:
+    description: Export preset name (must exist in export_presets.cfg).
+    required: false
+    default: Windows Desktop
+  output:
+    description: Output file path for the exported build.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Export project
+      shell: pwsh
+      run: |
+        & "${{ inputs.vaelor }}" --headless --path "${{ inputs.project }}" --export-release "${{ inputs.preset }}" "${{ inputs.output }}"
+        if (-not (Test-Path "${{ inputs.output }}")) {
+          Write-Error "Export did not produce ${{ inputs.output }}"
+          exit 1
+        }
