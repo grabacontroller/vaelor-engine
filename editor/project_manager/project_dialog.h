@@ -32,6 +32,8 @@
 
 #include "scene/gui/dialogs.h"
 
+#include "core/variant/array.h"
+
 class Button;
 class CheckBox;
 class CheckButton;
@@ -98,6 +100,11 @@ private:
 
 	OptionButton *vcs_metadata_selection = nullptr;
 
+	VBoxContainer *template_container = nullptr;
+	OptionButton *template_select = nullptr;
+	Label *template_description = nullptr;
+	Array templates;
+
 	CheckBox *edit_check_box = nullptr;
 
 	EditorFileDialog *fdialog_project = nullptr;
@@ -145,6 +152,9 @@ private:
 	void _renderer_selected();
 	void _nonempty_confirmation_ok_pressed();
 
+	void _populate_templates();
+	void _template_selected(int p_index);
+
 	void ok_pressed() override;
 
 protected:
@@ -162,6 +172,7 @@ public:
 
 	void ask_for_path_and_show();
 	void show_dialog(bool p_reset_name = true, bool p_is_confirmed = true);
+	void preselect_template(const String &p_dir);
 
 	ProjectDialog();
 };

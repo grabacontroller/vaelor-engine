@@ -19,8 +19,8 @@ See `modules/vaelor_persist/README.md`.
 
 ## 2. Project templates
 
-`templates/racer`, `templates/citybuilder`, and `templates/actionrpg` are
-runnable starters. Create one with:
+`templates/racer`, `templates/citybuilder`, `templates/actionrpg`,
+`templates/platformer`, and `templates/fps` are runnable starters. Create one with:
 
 ```powershell
 powershell -File tools/new_vaelor_project.ps1 -Path C:\Projects\MyGame -Template racer

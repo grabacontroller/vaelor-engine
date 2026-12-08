@@ -158,6 +158,7 @@ class ProjectManager : public Control {
 
 	Button *create_btn = nullptr;
 	Button *import_btn = nullptr;
+	Button *template_btn = nullptr;
 	Button *scan_btn = nullptr;
 	Button *open_btn = nullptr;
 	Button *open_options_btn = nullptr;
@@ -171,6 +172,7 @@ class ProjectManager : public Control {
 
 	HBoxContainer *open_btn_container = nullptr;
 	PopupMenu *open_options_popup = nullptr;
+	PopupMenu *template_popup = nullptr;
 
 	EditorFileDialog *scan_dir = nullptr;
 
@@ -216,6 +218,9 @@ class ProjectManager : public Control {
 	void _on_open_options_selected(int p_option);
 	void _on_recovery_mode_popup_open_normal();
 	void _on_recovery_mode_popup_open_recovery();
+
+	void _show_templates_menu();
+	void _on_template_selected(int p_index);
 
 	void _on_order_option_changed(int p_idx);
 	void _on_search_term_changed(const String &p_term);

@@ -7,7 +7,7 @@
 #>
 param(
     [Parameter(Mandatory = $true, Position = 0)][string]$Path,
-    [ValidateSet("racer", "citybuilder", "actionrpg")][string]$Template = "racer",
+    [ValidateSet("racer", "citybuilder", "actionrpg", "platformer", "fps")][string]$Template = "racer",
     [string]$Name = ""
 )
 

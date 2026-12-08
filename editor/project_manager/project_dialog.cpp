@@ -35,10 +35,12 @@
 #include "core/io/zip_io.h"
 #include "core/object/callable_mp.h"
 #include "core/os/os.h"
+#include "core/string/print_string.h"
 #include "core/version.h"
 #include "editor/editor_node.h"
 #include "editor/editor_string_names.h"
 #include "editor/gui/editor_file_dialog.h"
+#include "editor/project_manager/vaelor_templates.h"
 #include "editor/settings/editor_settings.h"
 #include "editor/themes/editor_icons.h"
 #include "editor/themes/editor_scale.h"
@@ -543,6 +545,54 @@ void ProjectDialog::_nonempty_confirmation_ok_pressed() {
 	ok_pressed();
 }
 
+void ProjectDialog::_populate_templates() {
+	templates.clear();
+	template_select->clear();
+	template_select->add_item(TTRC("Empty Project"));
+	templates.push_back(Dictionary());
+
+	const Array found = VaelorTemplates::get_templates();
+	print_verbose(vformat("Vaelor: found %d project template(s) in '%s'.", found.size(), VaelorTemplates::get_root()));
+	for (int i = 0; i < found.size(); i++) {
+		const Dictionary entry = found[i];
+		template_select->add_item(String(entry.get("name", "Template")));
+		templates.push_back(entry);
+	}
+
+	template_select->select(0);
+	_template_selected(0);
+}
+
+void ProjectDialog::_template_selected(int p_index) {
+	if (!template_description) {
+		return;
+	}
+
+	String description;
+	if (p_index > 0 && p_index < templates.size()) {
+		const Dictionary entry = templates[p_index];
+		description = entry.get("description", "");
+	}
+
+	template_description->set_text(description);
+	template_description->set_visible(!description.is_empty());
+}
+
+void ProjectDialog::preselect_template(const String &p_dir) {
+	if (!template_select) {
+		return;
+	}
+
+	for (int i = 1; i < templates.size(); i++) {
+		const Dictionary entry = templates[i];
+		if (String(entry.get("dir", "")) == p_dir) {
+			template_select->select(i);
+			_template_selected(i);
+			return;
+		}
+	}
+}
+
 void ProjectDialog::ok_pressed() {
 	// Before we create a project, check that the target folder is empty.
 	// If not, we need to ask the user if they're sure they want to do this.
@@ -617,6 +667,20 @@ void ProjectDialog::ok_pressed() {
 			return;
 		}
 		fa_icon->store_string(get_default_project_icon());
+
+		// Vaelor: copy the selected template into the freshly created project.
+		const int template_index = template_select->get_selected();
+		if (template_index > 0 && template_index < templates.size()) {
+			const Dictionary template_entry = templates[template_index];
+			const String template_dir = template_entry.get("dir", "");
+			if (!template_dir.is_empty()) {
+				const Error template_err = VaelorTemplates::copy_to(template_dir, path);
+				if (template_err != OK) {
+					_set_message(TTRC("Couldn't copy the selected project template."), MESSAGE_ERROR);
+					return;
+				}
+			}
+		}
 
 		EditorVCSInterface::create_vcs_metadata_files(EditorVCSInterface::VCSMetadata(vcs_metadata_selection->get_selected()), path);
 
@@ -975,6 +1039,10 @@ void ProjectDialog::show_dialog(bool p_reset_name, bool p_is_confirmed) {
 			callable_mp(project_name, &LineEdit::select_all).call_deferred();
 		}
 
+		if (template_container) {
+			template_container->set_visible(mode == MODE_NEW);
+		}
+
 		auto_dir = "";
 		last_custom_target_dir = "";
 		_update_target_auto_dir();
@@ -1105,6 +1173,23 @@ ProjectDialog::ProjectDialog() {
 	msg->set_custom_minimum_size(Size2(200, 0) * EDSCALE);
 	msg->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	vb->add_child(msg);
+
+	// Vaelor: project template selection.
+	template_container = memnew(VBoxContainer);
+	vb->add_child(template_container);
+	l = memnew(Label);
+	l->set_text(TTRC("Template:"));
+	template_container->add_child(l);
+	template_select = memnew(OptionButton);
+	template_select->set_accessibility_name(TTRC("Template:"));
+	template_select->set_h_size_flags(Control::SIZE_EXPAND_FILL);
+	template_select->connect(SceneStringName(item_selected), callable_mp(this, &ProjectDialog::_template_selected));
+	template_container->add_child(template_select);
+	template_description = memnew(Label);
+	template_description->set_modulate(Color(1, 1, 1, 0.7));
+	template_description->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
+	template_container->add_child(template_description);
+	_populate_templates();
 
 	// Renderer selection.
 	renderer_container = memnew(VBoxContainer);

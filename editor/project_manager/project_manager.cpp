@@ -51,6 +51,10 @@
 #include "editor/inspector/editor_inspector.h"
 #include "editor/project_manager/engine_update_label.h"
 #include "editor/project_manager/project_dialog.h"
+#include "editor/project_manager/vaelor_templates.h"
+
+#include "core/variant/array.h"
+#include "core/variant/dictionary.h"
 #include "editor/project_manager/project_list.h"
 #include "editor/project_manager/project_tag.h"
 #include "editor/project_manager/quick_settings_dialog.h"
@@ -290,6 +294,9 @@ void ProjectManager::_update_theme(bool p_skip_creation) {
 			create_btn->set_button_icon(get_editor_theme_icon("Add"));
 			import_btn->set_button_icon(get_editor_theme_icon("Load"));
 			scan_btn->set_button_icon(get_editor_theme_icon("Search"));
+			if (template_btn) {
+				template_btn->set_button_icon(get_editor_theme_icon("Add"));
+			}
 			open_btn->set_button_icon(get_editor_theme_icon("Edit"));
 			open_options_btn->set_button_icon(get_editor_theme_icon("Collapse"));
 			run_btn->set_button_icon(get_editor_theme_icon("Play"));
@@ -308,6 +315,9 @@ void ProjectManager::_update_theme(bool p_skip_creation) {
 			create_btn->add_theme_constant_override("h_separation", h_separation);
 			import_btn->add_theme_constant_override("h_separation", h_separation);
 			scan_btn->add_theme_constant_override("h_separation", h_separation);
+			if (template_btn) {
+				template_btn->add_theme_constant_override("h_separation", h_separation);
+			}
 			open_btn->add_theme_constant_override("h_separation", h_separation);
 			run_btn->add_theme_constant_override("h_separation", h_separation);
 			rename_btn->add_theme_constant_override("h_separation", h_separation);
@@ -804,6 +814,43 @@ void ProjectManager::_install_project(const String &p_zip_path, const String &p_
 void ProjectManager::_import_project() {
 	project_dialog->set_mode(ProjectDialog::MODE_IMPORT);
 	project_dialog->ask_for_path_and_show();
+}
+
+void ProjectManager::_show_templates_menu() {
+	if (!template_popup) {
+		template_popup = memnew(PopupMenu);
+		template_popup->connect(SceneStringName(id_pressed), callable_mp(this, &ProjectManager::_on_template_selected));
+		add_child(template_popup);
+	}
+
+	template_popup->clear();
+
+	const Array found = VaelorTemplates::get_templates();
+	if (found.is_empty()) {
+		template_popup->add_item(TTRC("No templates found"), 0);
+		template_popup->set_item_disabled(0, true);
+	} else {
+		for (int i = 0; i < found.size(); i++) {
+			const Dictionary entry = found[i];
+			template_popup->add_item(String(entry.get("name", "Template")), i);
+		}
+	}
+
+	template_popup->reset_size();
+	template_popup->set_position(template_btn->get_screen_position() + Vector2(0, template_btn->get_size().y));
+	template_popup->popup();
+}
+
+void ProjectManager::_on_template_selected(int p_index) {
+	const Array found = VaelorTemplates::get_templates();
+	if (p_index < 0 || p_index >= found.size()) {
+		return;
+	}
+
+	const Dictionary entry = found[p_index];
+	project_dialog->set_mode(ProjectDialog::MODE_NEW);
+	project_dialog->preselect_template(entry.get("dir", ""));
+	project_dialog->show_dialog();
 }
 
 void ProjectManager::_new_project() {
@@ -1675,6 +1722,11 @@ ProjectManager::ProjectManager() {
 			import_btn->set_shortcut(ED_SHORTCUT("project_manager/import_project", TTRC("Import Project"), KeyModifierMask::CMD_OR_CTRL | Key::I));
 			import_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_import_project));
 			hb->add_child(import_btn);
+
+			template_btn = memnew(Button);
+			template_btn->set_text(TTRC("Templates"));
+			template_btn->connect(SceneStringName(pressed), callable_mp(this, &ProjectManager::_show_templates_menu));
+			hb->add_child(template_btn);
 
 			scan_btn = memnew(Button);
 			scan_btn->set_text(TTRC("Scan"));
